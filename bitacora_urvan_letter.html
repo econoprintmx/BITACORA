@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bitácora URVAN TRAVELS — Letter</title>
+
+<!-- html2pdf for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+  :root{
+    --panel-bg:#fff;
+    --border:#9a9a9a;
+    --muted:#777;
+    --accent1: #ff9f1c; /* orange */
+    --accent2: #2da7a3; /* teal */
+    --paper-width: 8.5in;
+    --paper-height: 11in;
+  }
+
+  /* Page (Letter) */
+  html,body{
+    height:100%;
+    margin:0;
+    background:#f0f0f0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color:#222;
+  }
+
+  .page {
+    width: var(--paper-width);
+    height: var(--paper-height);
+    margin: 20px auto;
+    background: var(--panel-bg);
+    box-shadow: 0 0 0.5rem rgba(0,0,0,0.12);
+    border: 1px solid var(--border);
+    padding: 14px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo {
+    width:210px;
+    height:60px;
+    object-fit:contain;
+  }
+  .title {
+    flex:1;
+    text-align:right;
+    font-size:22px;
+    letter-spacing:1px;
+  }
+  .title small{display:block;font-size:11px;color:var(--muted);}
+
+  /* Top form */
+  .top-table{width:100%; border-collapse:collapse; margin-top:10px; font-size:12px;}
+  .top-table td, .top-table th{padding:6px; border:1px solid var(--border); background:#fafafa;}
+  .top-table input, .top-table select{width:100%; border:none; padding:6px; font-size:12px; background:transparent; text-align:center;}
+
+  /* Main passengers table */
+  .main-table{width:100%; border-collapse:collapse; margin-top:8px; font-size:12px;}
+  .main-table th{background:#e7e7e7; padding:6px; border:1px solid var(--border);}
+  .main-table td{border:1px solid var(--border); padding:4px; text-align:center; vertical-align:middle;}
+
+  .main-table input[type="text"], .main-table input[type="number"], .main-table select{
+    width:100%; border:none; background:transparent; font-size:12px; padding:3px; text-align:center;
+  }
+
+  /* Toggle button group for Aborda/Baja */
+  .btns { display:flex; gap:4px; justify-content:center; }
+  .btns button {
+    padding:4px 6px;
+    border-radius:6px;
+    border:1px solid #bbb;
+    background:#fff;
+    cursor:pointer;
+    font-size:11px;
+  }
+  .btns button.active{
+    background:linear-gradient(90deg,var(--accent2),#4a63d6);
+    color:white; border-color:transparent;
+  }
+
+  /* Incidencias & Observaciones */
+  .bigbox { margin-top:8px; display:flex; gap:12px; }
+  .bigbox textarea{ width:100%; min-height:86px; resize:none; border:1px solid var(--border); padding:8px; box-sizing:border-box; font-size:12px; }
+
+  /* Small info boxes at bottom */
+  .bottom { display:flex; gap:12px; margin-top:10px; }
+  .left, .right { flex:1; border:1px solid var(--border); padding:10px; background:#fafafa; box-sizing:border-box; }
+  .right { width:300px; flex: 0 0 300px; }
+
+  .summary-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .summary-table th, .summary-table td{padding:6px; border:1px solid #d0d0d0; background:#fff; text-align:right;}
+  .summary-table th{background:#f1f1f1; text-align:left;}
+
+  /* Buttons */
+  .controls { text-align:center; margin:10px 0; }
+  .controls button{ margin:4px; padding:8px 12px; font-size:13px; border-radius:6px; border:none; cursor:pointer; background:#333; color:#fff; }
+  .controls button.secondary{ background:#666; }
+  .controls button.alert{ background:#c0392b; }
+
+  /* Historial area */
+  .history { margin-top:8px; max-height:90px; overflow:auto; font-size:12px; background:white; padding:8px; border:1px solid #ddd; }
+
+  /* Print rules */
+  @media print {
+    body { background:white; }
+    .page { box-shadow:none; margin:0; border:none; padding:6mm; }
+    .controls { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button onclick="generarPDF()">📄 Descargar PDF</button>
+  <button onclick="exportHTML()">⬇️ Exportar HTML (para subir a nube)</button>
+  <button onclick="guardarViaje()" class="secondary">💾 Guardar Viaje (local)</button>
+  <button onclick="limpiar(true)" class="alert">🗑 Limpiar formulario</button>
+</div>
+
+<div class="page" id="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <!-- Logo: SVG base64 embedded (created here) -->
+    <img class="logo" id="logoImg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgNTAwIDE4MCI+Ci  AgPGRlZnM+CiICAgIDxnIGlkPSJncmFkIj4KICAgICAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIxODAiIGZpbGw9InVybCgjZ3JhZDEpIiByeT0iMCIgLz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkMSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmY5ZjFjIi8+CiICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZjM0MDAiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwvZz4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSIxODAiIGZpbGw9InVybCgjZ3JhZDEpIi8+CiAgPHRleHQgeD0iMjMxIiB5PSI5MCIgZm9udC1zaXplPSI0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZpbGw9IiMyYTdhNzAiIGZvbnQtd2VpZ2h0PSI3MDAiPk9SVkFOPC90ZXh0PgogIDx0ZXh0IHg9IjI1NCIgeT0iMTM0IiBmb250LXNpemU9IjI0IiBmaWxsPSIjNWE2M2Q2IiBmb250LXdlaWdodD0iNzAwIj5UUkFWRUxTPC90ZXh0Pgo8L3N2Zz4=" alt="URVAN">
+
+    <div class="title">
+      <div style="font-size:18px;font-weight:700;">BITÁCORA DE VIAJE</div>
+      <small>Formato digital — Listo para imprimir (Letter)</small>
+    </div>
+  </div>
+
+  <!-- TOP DATOS -->
+  <table class="top-table">
+    <tr>
+      <th style="width:12%;">OPERADOR *</th>
+      <td style="width:28%;"><input id="operador" type="text" placeholder="Nombre del operador"></td>
+      <th style="width:12%;">FECHA *</th>
+      <td style="width:16%;"><input id="fecha" type="date"></td>
+      <th style="width:8%;">HORA</th>
+      <td style="width:24%;"><input id="hora" type="time"></td>
+    </tr>
+    <tr>
+      <th>RUTA *</th>
+      <td colspan="5">
+        <select id="ruta">
+          <option value="">-- Selecciona --</option>
+          <option>CDMX → ACA</option>
+          <option>ACA → CDMX</option>
+        </select>
+      </td>
+    </tr>
+  </table>
+
+  <!-- MAIN TABLE -->
+  <table class="main-table" id="mainTable">
+    <thead>
+      <tr>
+        <th style="width:5%;">LUGAR</th>
+        <th style="width:12%;">CÓDIGO</th>
+        <th style="width:28%;">NOMBRE</th>
+        <th style="width:18%;">ABORDA</th>
+        <th style="width:18%;">BAJA</th>
+        <th style="width:8%;">COSTO</th>
+      </tr>
+    </thead>
+    <tbody id="rowsBody">
+      <!-- Rows generated by JS -->
+    </tbody>
+  </table>
+
+  <!-- INCIDENCIAS / IMÁGENES SIMPLES / OBSERVACIONES -->
+  <div class="bigbox">
+    <div style="flex:1;">
+      <label style="font-size:12px; color:var(--muted)">INCIDENCIAS</label>
+      <textarea id="incidencias" placeholder="Escribe incidencias..."></textarea>
+    </div>
+
+    <div style="width:220px; text-align:center;">
+      <label style="font-size:12px; color:var(--muted)">VISTAS URVAN</label>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+        <!-- Simple representative icons (SVG inline data URLs) -->
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='60'><rect width='200' height='60' fill='%23fff' stroke='%23ddd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23777' font-size='12'>LATERAL ICON</text></svg>" style="width:100%; border:1px solid #ddd;" alt="">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='60'><rect width='200' height='60' fill='%23fff' stroke='%23ddd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23777' font-size='12'>FRENTE ICON</text></svg>" style="width:100%; border:1px solid #ddd;" alt="">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='60'><rect width='200' height='60' fill='%23fff' stroke='%23ddd'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23777' font-size='12'>ATRÁS ICON</text></svg>" style="width:100%; border:1px solid #ddd;" alt="">
+      </div>
+    </div>
+
+    <div style="flex:1;">
+      <label style="font-size:12px; color:var(--muted)">OBSERVACIONES</label>
+      <textarea id="observaciones" placeholder="Anota observaciones..."></textarea>
+    </div>
+  </div>
+
+  <!-- INGRESOS & GASTOS & KM -->
+  <div style="display:flex; gap:12px; margin-top:8px;">
+    <div style="flex:1; border:1px solid var(--border); padding:8px; background:#fafafa;">
+      <div style="font-weight:700; margin-bottom:8px;">INGRESOS</div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="flex:1;">Pasajeros extra sin reservación</div>
+        <div style="width:120px;"><input class="ingreso" type="number" min="0" value="0"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="flex:1;">Pasajeros extra con reservación</div>
+        <div style="width:120px;"><input class="ingreso" type="number" min="0" value="0"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div style="flex:1;">Envíos</div>
+        <div style="width:120px;"><input class="ingreso" type="number" min="0" value="0"></div>
+      </div>
+    </div>
+
+    <div style="flex:1; border:1px solid var(--border); padding:8px; background:#fafafa;">
+      <div style="font-weight:700; margin-bottom:8px;">GASTOS</div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="flex:1;">Gasolina</div>
+        <div style="width:120px;"><input class="gasto" type="number" min="0" value="0"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="flex:1;">Casetas</div>
+        <div style="width:120px;"><input class="gasto" type="number" min="0" value="0"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+        <div style="flex:1;">Operador</div>
+        <div style="width:120px;"><input class="gasto" type="number" min="0" value="0"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div style="flex:1;">Comisiones</div>
+        <div style="width:120px;"><input class="gasto" type="number" min="0" value="0"></div>
+      </div>
+    </div>
+
+    <div style="width:300px; border:1px solid var(--border); padding:8px; background:#fff;">
+      <div style="font-weight:700; margin-bottom:8px;">RESUMEN</div>
+      <table class="summary-table">
+        <tr><th>Total Ingresos</th><td id="tIngresos">0</td></tr>
+        <tr><th>Total Gastos</th><td id="tGastos">0</td></tr>
+        <tr><th>Total Viaje</th><td id="tFinal">0</td></tr>
+      </table>
+
+      <div style="margin-top:8px; font-size:12px;">
+        <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+          <div style="flex:1;">KM inicial</div>
+          <div style="width:100px;"><input id="kmInicial" type="number"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+          <div style="flex:1;">KM final</div>
+          <div style="width:100px;"><input id="kmFinal" type="number"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div style="margin-top:10px;">
+    <b>Historial local</b>
+    <div class="history" id="historyBox">No hay viajes guardados.</div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------------------
+   Helper: create rows (15)
+   --------------------------- */
+const tbody = document.getElementById('rowsBody');
+
+function createToggleGroup(namePrefix, rowIndex, options){
+  // returns HTML string for buttons acting like radio
+  let html = '<div class="btns" data-name="'+namePrefix+rowIndex+'">';
+  options.forEach(opt=>{
+    html += `<button type="button" data-val="${opt}" onclick="toggleOption(this)">${opt}</button>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+for(let i=1;i<=15;i++){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${i}</td>
+    <td><input type="text" class="cod" placeholder=""></td>
+    <td><input type="text" class="nombre" placeholder=""></td>
+    <td>${createToggleGroup('ab', i, ['CDMX','CUE','CHIL','ACA'])}</td>
+    <td>${createToggleGroup('ba', i, ['CDMX','CUE','CHIL','ACA'])}</td>
+    <td><input type="number" class="costo" min="0" value="0"></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+/* Toggle button behavior (radio-like) */
+function toggleOption(btn){
+  const parent = btn.parentElement;
+  // remove active from siblings
+  Array.from(parent.children).forEach(sib=>sib.classList.remove('active'));
+  // set active
+  btn.classList.add('active');
+  // trigger recalculation if needed
+  calcular();
+}
+
+/* Calculation logic */
+function num(v){ return (v===null || v==='' )? 0 : Number(v); }
+
+function calcular(){
+  // costos from rows
+  const costos = Array.from(document.querySelectorAll('.costo'))
+    .reduce((sum, el)=> sum + num(el.value), 0);
+
+  const ingresos = Array.from(document.querySelectorAll('.ingreso'))
+    .reduce((sum, el)=> sum + num(el.value), 0);
+
+  const gastos = Array.from(document.querySelectorAll('.gasto'))
+    .reduce((sum, el)=> sum + num(el.value), 0);
+
+  const totalIngresos = costos + ingresos;
+  const totalFinal = totalIngresos - gastos;
+
+  document.getElementById('tIngresos').innerText = formatNumber(totalIngresos);
+  document.getElementById('tGastos').innerText = formatNumber(gastos);
+  document.getElementById('tFinal').innerText = formatNumber(totalFinal);
+}
+
+function formatNumber(n){ return Number(n).toLocaleString('en-US', {maximumFractionDigits:2}); }
+
+/* Attach input listeners */
+document.addEventListener('input', (e)=>{
+  if (e.target.matches('.costo, .ingreso, .gasto')) calcular();
+});
+
+/* Initial calc */
+calcular();
+
+/* ---------------------------
+   Validation
+   --------------------------- */
+function validar(){
+  const op = document.getElementById('operador').value.trim();
+  const fe = document.getElementById('fecha').value.trim();
+  const ru = document.getElementById('ruta').value.trim();
+  if(!op || !fe || !ru){
+    alert('Completa los campos obligatorios: Operador, Fecha y Ruta.');
+    return false;
+  }
+  return true;
+}
+
+/* ---------------------------
+   PDF generation
+   --------------------------- */
+function generarPDF(){
+  if(!validar()) return;
+  const el = document.getElementById('page');
+  const opt = {
+    margin:       0.2,
+    filename:     `bitacora_${document.getElementById('fecha').value || 'sinFecha'}.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2, useCORS: true },
+    jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save();
+}
+
+/* ---------------------------
+   Save / Load local (historial)
+   --------------------------- */
+function leerDatosFormulario(){
+  // collect main basic fields + totals + simple row data
+  const rows = Array.from(tbody.rows).map((r,idx)=>{
+    const codigo = r.querySelector('.cod').value;
+    const nombre = r.querySelector('.nombre').value;
+    const costo = r.querySelector('.costo').value;
+    const abEl = r.querySelector('[data-name="ab'+(idx+1)+'"] .active');
+    const baEl = r.querySelector('[data-name="ba'+(idx+1)+'"] .active');
+    return {
+      lugar: idx+1,
+      codigo, nombre,
+      aborda: abEl ? abEl.dataset.val : '',
+      baja: baEl ? baEl.dataset.val : '',
+      costo: Number(costo)||0
+    };
+  });
+
+  const ingresos = Array.from(document.querySelectorAll('.ingreso')).map(i=>Number(i.value)||0);
+  const gastos = Array.from(document.querySelectorAll('.gasto')).map(i=>Number(i.value)||0);
+
+  return {
+    operador: document.getElementById('operador').value,
+    fecha: document.getElementById('fecha').value,
+    hora: document.getElementById('hora').value,
+    ruta: document.getElementById('ruta').value,
+    incidencias: document.getElementById('incidencias').value,
+    observaciones: document.getElementById('observaciones').value,
+    kmInicial: document.getElementById('kmInicial').value,
+    kmFinal: document.getElementById('kmFinal').value,
+    rows,
+    ingresos, gastos,
+    totals: {
+      ingresos: Number(document.getElementById('tIngresos').innerText.replace(/,/g,''))||0,
+      gastos: Number(document.getElementById('tGastos').innerText.replace(/,/g,''))||0,
+      final: Number(document.getElementById('tFinal').innerText.replace(/,/g,''))||0,
+    },
+    savedAt: new Date().toISOString()
+  };
+}
+
+function guardarViaje(){
+  if(!validar()) return;
+  const viajes = JSON.parse(localStorage.getItem('bitacora_viajes') || '[]');
+  viajes.unshift(leerDatosFormulario());
+  localStorage.setItem('bitacora_viajes', JSON.stringify(viajes.slice(0,200))); // keep last 200
+  actualizarHistorial();
+  alert('Viaje guardado localmente ✔️');
+}
+
+function actualizarHistorial(){
+  const box = document.getElementById('historyBox');
+  const viajes = JSON.parse(localStorage.getItem('bitacora_viajes') || '[]');
+  if(!viajes.length){ box.innerHTML = 'No hay viajes guardados.'; return; }
+  let html = '<ol style="padding-left:18px;margin:0;">';
+  viajes.forEach((v, idx)=>{
+    html += `<li style="margin-bottom:6px;font-size:12px;">
+      <b>${v.fecha || '—'}</b> — ${v.operador || '—'} — ${v.totals ? formatNumber(v.totals.final) : '—'}
+      <div style="margin-top:4px;"><button onclick="cargarViaje(${idx})" style="font-size:11px;padding:4px 6px;">Cargar</button>
+      <button onclick="eliminarViaje(${idx})" style="font-size:11px;padding:4px 6px;">Eliminar</button></div>
+    </li>`;
+  });
+  html += '</ol>';
+  box.innerHTML = html;
+}
+
+function cargarViaje(index){
+  const viajes = JSON.parse(localStorage.getItem('bitacora_viajes') || '[]');
+  const v = viajes[index];
+  if(!v) return alert('Viaje no encontrado');
+  document.getElementById('operador').value = v.operador || '';
+  document.getElementById('fecha').value = v.fecha || '';
+  document.getElementById('hora').value = v.hora || '';
+  document.getElementById('ruta').value = v.ruta || '';
+  document.getElementById('incidencias').value = v.incidencias || '';
+  document.getElementById('observaciones').value = v.observaciones || '';
+  document.getElementById('kmInicial').value = v.kmInicial || '';
+  document.getElementById('kmFinal').value = v.kmFinal || '';
+
+  // rows
+  v.rows.forEach((rdata, idx)=>{
+    const r = tbody.rows[idx];
+    if(!r) return;
+    r.querySelector('.cod').value = rdata.codigo || '';
+    r.querySelector('.nombre').value = rdata.nombre || '';
+    r.querySelector('.costo').value = rdata.costo || 0;
+    // set toggle buttons
+    const abGroup = r.querySelector('[data-name="ab'+(idx+1)+'"]');
+    const baGroup = r.querySelector('[data-name="ba'+(idx+1)+'"]');
+    Array.from(abGroup.children).forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.val === rdata.aborda);
+    });
+    Array.from(baGroup.children).forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.val === rdata.baja);
+    });
+  });
+
+  // ingresos/gastos fields
+  const ingEls = document.querySelectorAll('.ingreso');
+  v.ingresos.forEach((val, i)=>{ if(ingEls[i]) ingEls[i].value = val; });
+  const gasEls = document.querySelectorAll('.gasto');
+  v.gastos.forEach((val, i)=>{ if(gasEls[i]) gasEls[i].value = val; });
+
+  calcular();
+  alert('Viaje cargado ✔️');
+}
+
+function eliminarViaje(index){
+  let viajes = JSON.parse(localStorage.getItem('bitacora_viajes') || '[]');
+  if(!viajes[index]) return;
+  if(!confirm('Eliminar este viaje del historial?')) return;
+  viajes.splice(index,1);
+  localStorage.setItem('bitacora_viajes', JSON.stringify(viajes));
+  actualizarHistorial();
+}
+
+/* ---------------------------
+   Export current HTML (snapshot)
+   --------------------------- */
+function exportHTML(){
+  // Build a full HTML snapshot containing current page innerHTML and style (so can upload)
+  const html = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bitacora-export</title>
+<style>${document.querySelector('style').innerHTML}</style>
+</head><body>${document.getElementById('page').outerHTML}</body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `bitacora_${document.getElementById('fecha').value||'sinFecha'}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  alert('Archivo HTML exportado — súbelo a GitHub/Netlify/Drive para tenerlo en la nube.');
+}
+
+/* ---------------------------
+   Clear form
+   --------------------------- */
+function limpiar(confirmRequired){
+  if(confirmRequired && !confirm('¿Limpiar todos los campos?')) return;
+  document.querySelectorAll('input[type=text], input[type=number]').forEach(i=> i.value = (i.classList.contains('costo')||i.classList.contains('ingreso')||i.classList.contains('gasto')) ? '0' : '');
+  document.querySelectorAll('textarea').forEach(t=> t.value = '');
+  document.querySelectorAll('.btns').forEach(g=> Array.from(g.children).forEach(b=> b.classList.remove('active')));
+  calcular();
+}
+
+/* ---------------------------
+   Auto-save every 10s (localStorage)
+   --------------------------- */
+setInterval(()=>{
+  try {
+    const draft = {
+      timestamp: new Date().toISOString(),
+      form: leerDatosFormulario()
+    };
+    localStorage.setItem('bitacora_draft', JSON.stringify(draft));
+    //console.log('Autoguardado', draft.timestamp);
+  } catch(e){}
+}, 10000);
+
+/* ---------------------------
+   Load draft if exists
+   --------------------------- */
+(function loadDraftIfAny(){
+  const draft = JSON.parse(localStorage.getItem('bitacora_draft')||'null');
+  if(!draft) { actualizarHistorial(); return; }
+  if(confirm('Se encontró un borrador guardado automáticamente. ¿Deseas restaurarlo?')){
+    // Load values (use cargarViaje-like)
+    const v = draft.form;
+    document.getElementById('operador').value = v.operador || '';
+    document.getElementById('fecha').value = v.fecha || '';
+    document.getElementById('hora').value = v.hora || '';
+    document.getElementById('ruta').value = v.ruta || '';
+    document.getElementById('incidencias').value = v.incidencias || '';
+    document.getElementById('observaciones').value = v.observaciones || '';
+    document.getElementById('kmInicial').value = v.kmInicial || '';
+    document.getElementById('kmFinal').value = v.kmFinal || '';
+    v.rows.forEach((rdata, idx)=>{
+      const r = tbody.rows[idx];
+      if(!r) return;
+      r.querySelector('.cod').value = rdata.codigo || '';
+      r.querySelector('.nombre').value = rdata.nombre || '';
+      r.querySelector('.costo').value = rdata.costo || 0;
+      const abGroup = r.querySelector('[data-name="ab'+(idx+1)+'"]');
+      const baGroup = r.querySelector('[data-name="ba'+(idx+1)+'"]');
+      Array.from(abGroup.children).forEach(btn=>{
+        btn.classList.toggle('active', btn.dataset.val === rdata.aborda);
+      });
+      Array.from(baGroup.children).forEach(btn=>{
+        btn.classList.toggle('active', btn.dataset.val === rdata.baja);
+      });
+    });
+    const ingEls = document.querySelectorAll('.ingreso');
+    v.ingresos.forEach((val, i)=>{ if(ingEls[i]) ingEls[i].value = val; });
+    const gasEls = document.querySelectorAll('.gasto');
+    v.gastos.forEach((val, i)=>{ if(gasEls[i]) gasEls[i].value = val; });
+    calcular();
+  }
+  actualizarHistorial();
+})();
+
+</script>
+
+</body>
+</html>
